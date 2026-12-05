@@ -335,6 +335,7 @@ local function build_ship(surface, origin, force, site, removable, characters)
   for _, gate in ipairs(layout.gates) do put("gate", { x = gate.x + 0.5, y = gate.y + 0.5 }, defines.direction.north) end
   -- Substations wire themselves to each other, and to any of the player's poles in reach.
   for _, substation in ipairs(layout.substations) do put("substation", substation) end
+  for _, panel in ipairs(layout.solar_panels) do put("solar", panel) end
   local tanks = {}
   for _, tank in ipairs(layout.tanks) do table.insert(tanks, put("tank", tank)) end
   for _, pipe in ipairs(layout.pipes) do put("pipe", { x = pipe.x + 0.5, y = pipe.y + 0.5 }) end

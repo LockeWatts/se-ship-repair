@@ -27,7 +27,7 @@ hull = {(int(t.x), int(t.y)) for t in built.tiles.values()}
 walls = {(int(t.x), int(t.y)) for t in built.walls.values()}
 gates = {(int(g.x), int(g.y)) for g in layout.gates.values()}
 part_tiles = {}
-for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines"), ("substation", "substations")):
+for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines"), ("substation", "substations"), ("solar", "solar_panels")):
     for i, centre in enumerate(layout[key].values()):
         part_tiles[(part, i)] = {(int(t.x), int(t.y)) for t in shared.part_tiles(part, centre).values()}
 for i, pipe in enumerate(layout.pipes.values()):
@@ -62,14 +62,18 @@ for i in range(len(layout.pipes)):
 
 print("Power (a substation supplies 9 tiles each way from its centre)")
 REACH = 9
-HALF = {"console": (1.6, 1.6), "engine": (1.45, 1.95)}                    # SE's collision boxes
-for part, key in (("console", "consoles"), ("engine", "engines")):
+HALF = {"console": (1.6, 1.6), "engine": (1.45, 1.95), "solar": (1.35, 1.35)}   # collision boxes
+for part, key in (("console", "consoles"), ("engine", "engines"), ("solar", "solar_panels")):
     for i, centre in enumerate(layout[key].values()):
         w, h = HALF[part]
         powered = any(abs(centre.x - s.x) < REACH + w and abs(centre.y - s.y) < REACH + h for s in layout.substations.values())
         check(powered, "%s %d is inside a substation's supply area" % (part, i))
 subs = list(layout.substations.values())
 check(all(any(a is not b and math.hypot(a.x - b.x, a.y - b.y) <= 18 for b in subs) for a in subs) or len(subs) < 2, "the substations are within wire reach of each other")
+
+panels, engines = len(layout.solar_panels), len(layout.engines)
+print("  %d solar panels: %d kW at noon on the ground, about %d kW in space near home; the engines draw %d kW flying" % (panels, 60 * panels, 300 * panels, 100 * engines))
+check(300 * panels >= 100 * engines, "the solar panels can run the engines in space")
 
 print("Containment (SE: floor touching the outside in any of 8 directions is a leak)")
 floor = hull - bulkheads

@@ -30,13 +30,14 @@ shared.parts = {
   engine = "se-spaceship-rocket-engine",
   tank = "se-spaceship-rocket-booster-tank",
   substation = "substation",
+  solar = "solar-panel",
   pipe = "se-space-pipe",
 }
 shared.fuel = "se-liquid-rocket-fuel"
 -- The item the fuel is made from is found from this recipe, to charge for the fuel.
 shared.fuel_recipe = "se-liquid-rocket-fuel"
--- Which parts each repair stage pays for. The substations and the two pipes are not
--- charged for; the starting fuel is charged in the last stage.
+-- Which parts each repair stage pays for. The substations, solar panels and pipes are
+-- not charged for; the starting fuel is charged in the last stage.
 shared.stage_parts = {
   { "floor", "wall", "gate" },
   { "console" },
@@ -55,6 +56,10 @@ shared.stage_parts = {
 --   rows 4-5    a substation (2 x 2) directly north of the console, to power it
 --   rows 6-9    console (4 x 4)
 --   row 11      a gate in each side wall
+--   rows 10-12  two solar panels (3 x 3), one each side of the centre aisle. The console
+--               needs only a trickle and the engines 100 kW each while flying; a panel
+--               gives 60 kW at noon on the ground and about five times that in space
+--               near the home planet.
 --   rows 14-16  two booster tanks (3 x 3) side by side, joined to each other, each
 --               feeding straight into the engine below it; a space pipe on the outer
 --               side of each tank is where fuel is piped in
@@ -69,6 +74,7 @@ shared.layout = {
   -- Entity centres, measured from the top-left corner of the bounding box.
   consoles = { { x = 6, y = 8 } },
   substations = { { x = 6, y = 5 }, { x = 6, y = 19 } },
+  solar_panels = { { x = 3.5, y = 11.5 }, { x = 8.5, y = 11.5 } },
   tanks = { { x = 4.5, y = 15.5 }, { x = 7.5, y = 15.5 } },
   engines = { { x = 3.5, y = 19 }, { x = 8.5, y = 19 } },
   -- Tile coordinates of the gates and of the fuel pipes.
@@ -83,6 +89,7 @@ shared.part_size = {
   tank = { w = 3, h = 3 },
   engine = { w = 3, h = 4 },
   substation = { w = 2, h = 2 },
+  solar = { w = 3, h = 3 },
 }
 
 function shared.in_hull(x, y)
@@ -135,7 +142,7 @@ function shared.build_layout()
     counts = {
       floor = #tiles, wall = #walls, gate = #l.gates,
       console = #l.consoles, engine = #l.engines, tank = #l.tanks,
-      substation = #l.substations, pipe = #l.pipes,
+      substation = #l.substations, solar = #l.solar_panels, pipe = #l.pipes,
     },
   }
 end
