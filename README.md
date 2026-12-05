@@ -14,7 +14,7 @@ The crashed ship becomes a repair site, and each stage is done a little at a tim
 
 When the last stage finishes, the wreck is replaced by a complete spaceship about its own size. It is an ordinary Space Exploration ship from then on. It comes with two substations, one by the console and one between the engines, so connecting either to a power supply runs the whole ship. Its booster tanks hold enough liquid rocket fuel to launch, reach orbit and come back down once, and a space pipe beside each tank is where you pipe in more.
 
-In total each stage costs about half of what the same parts cost to craft with the crude recipes, which is close to what Space Exploration's own recipes would charge.
+In total each stage costs about half of what the same parts cost to craft with the crude recipes, which is close to what Space Exploration's own recipes would charge. The fuel the ship starts with is new, not salvage, so the propulsion stage also takes it at full price: 80 rocket fuel a step.
 
 ## Spaceships at rocket science
 

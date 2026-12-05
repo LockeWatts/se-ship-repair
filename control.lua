@@ -294,13 +294,8 @@ local function starting_fuel(surface, counts)
     local zone = remote.call("space-exploration", "get_zone_from_surface_index", { surface_index = surface.index })
     if zone and zone.radius then radius = zone.radius end
   end
-  -- SE's structural stress for this hull: a point per tile, less three quarters of a
-  -- point per wall and the allowance for empty floor, a tenth of the tiles.
-  local stress = counts.floor * 0.9 - counts.wall * 0.75
-  local energy = (se.planet_delta_v + radius + se.orbit_delta_v) * stress * se.joules
   local fuel = prototypes.fluid[shared.fuel]
-  if not fuel or fuel.fuel_value <= 0 then return 0 end
-  return math.ceil(energy * (1 + config.fuel_margin) / fuel.fuel_value / 1000) * 1000
+  return shared.round_trip_fuel(counts, radius, fuel and fuel.fuel_value, se, config.fuel_margin)
 end
 
 local function build_ship(surface, origin, force, site, removable, characters)

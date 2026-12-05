@@ -33,8 +33,10 @@ shared.parts = {
   pipe = "se-space-pipe",
 }
 shared.fuel = "se-liquid-rocket-fuel"
--- Which parts each repair stage pays for. The substations, the two pipes and the
--- starting fuel are not charged for.
+-- The item the fuel is made from is found from this recipe, to charge for the fuel.
+shared.fuel_recipe = "se-liquid-rocket-fuel"
+-- Which parts each repair stage pays for. The substations and the two pipes are not
+-- charged for; the starting fuel is charged in the last stage.
 shared.stage_parts = {
   { "floor", "wall", "gate" },
   { "console" },
@@ -136,6 +138,18 @@ function shared.build_layout()
       substation = #l.substations, pipe = #l.pipes,
     },
   }
+end
+
+-- Liquid rocket fuel for a round trip to orbit from a planet of the given radius: see
+-- config.fuel_margin. `launch` is config.se_launch, and `fuel_value` the fuel's energy
+-- in joules per unit.
+function shared.round_trip_fuel(counts, radius, fuel_value, launch, margin)
+  if not fuel_value or fuel_value <= 0 then return 0 end
+  -- SE's structural stress for this hull: a point per tile, less three quarters of a
+  -- point per wall and the allowance for empty floor, a tenth of the tiles.
+  local stress = counts.floor * 0.9 - counts.wall * 0.75
+  local energy = (launch.planet_delta_v + radius + launch.orbit_delta_v) * stress * launch.joules
+  return math.ceil(energy * (1 + margin) / fuel_value / 1000) * 1000
 end
 
 return shared

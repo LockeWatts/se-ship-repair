@@ -48,6 +48,8 @@ recipe("se-spaceship-ion-engine", { I("se-spaceship-rocket-engine", 1), I("low-d
 recipe("se-spaceship-ion-booster-tank", { I("storage-tank", 1), I("electric-engine-unit", 4), I("se-holmium-solenoid", 8), I("se-beryllium-plate", 10), I("se-holmium-cable", 40) })
 recipe("se-spaceship-clamp", { I("se-aeroframe-scaffold", 10), I("se-heavy-girder", 6), I("electric-engine-unit", 10), I("processing-unit", 10) })
 recipe("se-space-pipe", { I("steel-plate", 1) }, "space-crafting")
+data.raw.fluid = { ["se-liquid-rocket-fuel"] = { type = "fluid", name = "se-liquid-rocket-fuel", fuel_value = "2MJ" } }
+data.raw.recipe["se-liquid-rocket-fuel"] = { type = "recipe", name = "se-liquid-rocket-fuel", categories = { "fuel-refining" }, ingredients = { I("rocket-fuel", 1) }, results = { { type = "fluid", name = "se-liquid-rocket-fuel", amount = 50 } } }
 SEItemNames = { get_glass_name = function() return "glass" end }
 local function unlocks(...) local e = {} for _, r in ipairs({...}) do e[#e + 1] = { type = "unlock-recipe", recipe = r } end return e end
 local space_packs = { {"automation-science-pack", 1}, {"se-rocket-science-pack", 1}, {"se-astronomic-science-pack-3", 1}, {"utility-science-pack", 1} }

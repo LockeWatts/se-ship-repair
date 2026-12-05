@@ -21,6 +21,9 @@ config.step_overrides = {
 -- launch from the planet it is on, a launch from orbit to come back, and this share on
 -- top for the flying in between (0.1 = 10% extra). At the default planet size that is
 -- about 81,000 of the tanks' 200,000.
+--
+-- The fuel is new, not salvage, so the last stage charges for it at full price, as the
+-- item it is made from (rocket fuel) and at the default planet size: 80 a step.
 config.fuel_margin = 0.1
 
 -- Space Exploration's launch cost, from its spaceship.lua and zone.lua. A launch takes

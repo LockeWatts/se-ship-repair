@@ -41,10 +41,40 @@ local function tidy(amount)
   return 0
 end
 
+-- Joules in an energy string such as "2MJ".
+local function joules(text)
+  local number, prefix = string.match(text or "", "^([%d%.]+)([kMGT]?)J$")
+  local scale = { [""] = 1, k = 1e3, M = 1e6, G = 1e9, T = 1e12 }
+  return number and tonumber(number) * scale[prefix] or 0
+end
+
+-- The starting fuel, as the item it is made from. It is new rather than salvaged, so
+-- it is charged in full, in the last stage.
+local function fuel_cost()
+  local fluid, recipe = data.raw.fluid[shared.fuel], data.raw.recipe[shared.fuel_recipe]
+  if not (fluid and recipe) then return {} end
+  local fuel = shared.round_trip_fuel(counts, config.se_launch.default_radius, joules(fluid.fuel_value), config.se_launch, config.fuel_margin)
+  local made = 0
+  for _, result in pairs(recipe.results or {}) do
+    if result.name == shared.fuel then made = result.amount or 0 end
+  end
+  local cost = {}
+  for _, ingredient in pairs(recipe.ingredients or {}) do
+    if (ingredient.type or "item") == "item" and made > 0 then
+      cost[ingredient.name] = (ingredient.amount or 1) * fuel / made
+    end
+  end
+  return cost
+end
+
 for stage, parts in ipairs(shared.stage_parts) do
   local totals = {}
   for _, part in ipairs(parts) do
     add_cost(shared.parts[part], counts[part], totals, 0)
+  end
+  for name, amount in pairs(totals) do totals[name] = amount * config.salvage_factor end
+  if stage == shared.final_stage then
+    for name, amount in pairs(fuel_cost()) do totals[name] = (totals[name] or 0) + amount end
   end
 
   local names = {}
@@ -55,7 +85,7 @@ for stage, parts in ipairs(shared.stage_parts) do
   local ingredients = {}
   for _, name in ipairs(names) do
     local override = config.step_overrides[stage] and config.step_overrides[stage][name]
-    local amount = override or math.min(65535, tidy(totals[name] * config.salvage_factor / steps))
+    local amount = override or math.min(65535, tidy(totals[name] / steps))
     if amount > 0 then table.insert(ingredients, { type = "item", name = name, amount = amount }) end
   end
 
