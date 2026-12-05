@@ -10,11 +10,12 @@ The crashed ship becomes a repair site, and each stage is done a little at a tim
 
 1. **Hull** (100 steps): the floor, walls and doors.
 2. **Systems** (20 steps): the spaceship console.
-3. **Propulsion** (20 steps): the rocket engines and booster tanks. This stage needs the new Spaceship repair technology.
+3. **Propulsion** (20 steps): the rocket engines and booster tanks, and the fuel for a first trip. This stage needs the new Spaceship repair technology.
+4. **Outfitting** (1 step): the ship's power, storage and defence. It takes 2 substations, 2 solar panels, 2 accumulators and a laser turret ready-made, plus the steel and concrete for a storehouse.
 
 When the last stage finishes, the wreck is replaced by a complete spaceship about its own size. It is an ordinary Space Exploration ship from then on. It powers itself: two solar panels beside the console and two accumulators feed two substations, one by the console and one between the engines. A laser turret in the nose deals with the asteroids met on the way to orbit. A storehouse amidships gives it 256 slots of cargo space, about half a cargo rocket. Its booster tanks hold enough liquid rocket fuel to launch, reach orbit and come back down once, and a space pipe beside each tank is where you pipe in more.
 
-In total each stage costs about half of what the same parts cost to craft with the crude recipes, which is close to what Space Exploration's own recipes would charge. The fuel the ship starts with is new, not salvage, so the propulsion stage also takes it at full price: 85 rocket fuel a step.
+In total each of the first three stages costs about half of what the same parts cost to craft with the crude recipes, which is close to what Space Exploration's own recipes would charge. Whatever is new, not salvage, is charged in full: the fuel the ship starts with (85 rocket fuel per propulsion step) and everything in the outfitting stage.
 
 ## Spaceships at rocket science
 
@@ -30,7 +31,7 @@ Two of Space Exploration's own prototypes do change. The first two spaceship int
 ## Good to know
 
 - The wreck can no longer be mined or destroyed.
-- The finished ship needs a 12 x 21 tile area centred on the wreck. It is outlined from the start of the last stage until the ship is built. Trees, rocks and loose wreckage are cleared automatically; anything you built there has to be moved first, and the mod tells you what is in the way.
+- The finished ship needs a 12 x 21 tile area centred on the wreck. It is outlined from the start of the propulsion stage until the ship is built. Trees, rocks and loose wreckage are cleared automatically; anything you built there has to be moved first, and the mod tells you what is in the way.
 - Added to an existing save where the wreck is gone, the mod places a repair site near spawn.
 - Repair costs and timings are set in `config.lua`, the ship's layout in `shared.lua`, and the crude part recipes in `crude-recipes.lua`.
 - The ship has a tapered nose and scores 100% on Space Exploration's streamlining.

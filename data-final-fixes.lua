@@ -77,9 +77,15 @@ for stage, parts in ipairs(shared.stage_parts) do
   for _, part in ipairs(parts) do
     add_cost(shared.parts[part], counts[part], totals, 0)
   end
-  for name, amount in pairs(totals) do totals[name] = amount * config.salvage_factor end
-  if stage == shared.final_stage then
+  if not config.full_price_stages[stage] then
+    for name, amount in pairs(totals) do totals[name] = amount * config.salvage_factor end
+  end
+  if stage == shared.propulsion_stage then
     for name, amount in pairs(fuel_cost()) do totals[name] = (totals[name] or 0) + amount end
+  end
+  for _, part in ipairs(shared.stage_items[stage] or {}) do
+    local item = shared.parts[part]
+    totals[item] = (totals[item] or 0) + counts[part]
   end
 
   local names = {}

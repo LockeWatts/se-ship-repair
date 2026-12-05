@@ -6,13 +6,16 @@ shared.wreck_name = "crash-site-spaceship"
 shared.category = shared.prefix .. "ship-repair"
 shared.tech_name = shared.prefix .. "spaceship-repair"
 
-shared.stage_keys = { "hull", "systems", "propulsion" }
+shared.stage_keys = { "hull", "systems", "propulsion", "outfitting" }
 shared.site_names, shared.recipe_names = {}, {}
 for index, key in ipairs(shared.stage_keys) do
   shared.site_names[index] = shared.prefix .. "repair-site-" .. key
   shared.recipe_names[index] = shared.prefix .. "repair-" .. key
 end
 shared.final_stage = #shared.stage_keys
+-- Stages from this one on wait for the Spaceship repair technology, and show where the
+-- finished ship will stand. The starting fuel is charged in this stage.
+shared.propulsion_stage = 3
 
 -- The crude counterpart of one of Space Exploration's recipes or technologies:
 -- "se-spaceship-floor" -> "sesr-crude-spaceship-floor".
@@ -39,12 +42,17 @@ shared.parts = {
 shared.fuel = "se-liquid-rocket-fuel"
 -- The item the fuel is made from is found from this recipe, to charge for the fuel.
 shared.fuel_recipe = "se-liquid-rocket-fuel"
--- Which parts each repair stage pays for. The substations, solar panels, accumulators,
--- laser turret, storehouse and pipes are not charged for; the starting fuel is charged in the last stage.
+-- Which parts each repair stage pays for, as the materials they are made of. Only the
+-- two fuel pipes are free; the starting fuel is charged in the propulsion stage.
 shared.stage_parts = {
   { "floor", "wall", "gate" },
   { "console" },
   { "engine", "tank" },
+  { "storehouse" },
+}
+-- Parts a stage takes ready-made, as the items themselves.
+shared.stage_items = {
+  [4] = { "turret", "solar", "accumulator", "substation" },
 }
 
 -- The repaired ship: a hull 12 tiles wide and 21 long with a tapered nose, flying

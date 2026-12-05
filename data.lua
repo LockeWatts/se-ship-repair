@@ -53,8 +53,8 @@ for stage, key in ipairs(shared.stage_keys) do
     categories = { shared.category },
     icon = wreck.icon,
     icon_size = wreck.icon_size,
-    -- The last stage waits for the Spaceship repair technology.
-    enabled = stage < shared.final_stage,
+    -- Propulsion and everything after it wait for the Spaceship repair technology.
+    enabled = stage < shared.propulsion_stage,
     energy_required = config.step_time,
     -- One step of the stage. Real costs are worked out in data-final-fixes, once every
     -- mod has set its part recipes.

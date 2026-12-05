@@ -206,8 +206,8 @@ local function repair()
     storage.search_from = game.tick
     return
   end
-  -- Through the whole last stage, show where the finished ship will stand.
-  if stage == shared.final_stage then show_footprint(site.surface, ship_origin(site), site.force) end
+  -- From propulsion on, show where the finished ship will stand.
+  if stage >= shared.propulsion_stage then show_footprint(site.surface, ship_origin(site), site.force) end
   -- The wreck counts its own finished crafts, and each craft is one step.
   local done = site.products_finished
   if storage.force_complete then
@@ -230,7 +230,7 @@ local function repair()
       return
     end
     tell(force, { "sesr.stage-complete-" .. shared.stage_keys[stage], gps(position, surface) })
-    if stage + 1 == shared.final_stage then
+    if stage + 1 == shared.propulsion_stage then
       show_footprint(surface, ship_origin(next_site), force)
       tell(force, { "sesr.footprint-notice", shared.layout.width, shared.layout.length })
     end

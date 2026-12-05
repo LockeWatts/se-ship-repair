@@ -13,6 +13,11 @@ if not (launch_pad and spaceship and crude_spaceship) then
   error("se-ship-repair: Space Exploration's 'se-rocket-launch-pad' or 'se-spaceship' technology was not found.")
 end
 
+local unlocks = {}
+for stage = shared.propulsion_stage, shared.final_stage do
+  table.insert(unlocks, { type = "unlock-recipe", recipe = shared.recipe_names[stage] })
+end
+
 data:extend({
   {
     type = "technology",
@@ -21,7 +26,7 @@ data:extend({
     icon_size = spaceship.icon_size,
     icons = table.deepcopy(spaceship.icons),
     order = spaceship.order,
-    effects = { { type = "unlock-recipe", recipe = shared.recipe_names[shared.final_stage] } },
+    effects = unlocks,
     prerequisites = table.deepcopy(launch_pad.prerequisites),
     unit = table.deepcopy(launch_pad.unit),
   },

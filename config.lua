@@ -8,9 +8,13 @@ config.salvage_factor = 0.5
 
 -- Each repair stage is done in equal steps, like a rocket silo building rocket parts:
 -- the wreck's recipe is one step, and the stage is finished after this many of them.
--- The hull goes in 1% steps. The other two stages cost far less, so they use fewer,
--- larger steps to keep every amount a whole number.
-config.stage_steps = { 100, 20, 20 }
+-- The hull goes in 1% steps. Systems and propulsion cost far less, so they use fewer,
+-- larger steps to keep every amount a whole number. Outfitting is a single step.
+config.stage_steps = { 100, 20, 20, 1 }
+
+-- Stages whose parts are new, not salvaged from the wreck: they are charged in full,
+-- without the salvage discount.
+config.full_price_stages = { [4] = true }
 
 -- Per-step amounts set by hand, by stage number, where the calculated one is awkward.
 config.step_overrides = {

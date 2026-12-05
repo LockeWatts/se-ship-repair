@@ -2,6 +2,7 @@
 Version: 0.8.0
 Date: 05. 12. 2026
   Changes:
+    - New fourth repair stage, Outfitting, done in a single step: 2 substations, 2 solar panels, 2 accumulators, a laser turret, and the 100 steel and 50 concrete of a storehouse. These are the new parts listed below; only the two fuel pipes are free.
     - The repaired ship has two solar panels, one each side of the console and level with its front edge, so it powers its own console and engines.
     - The repaired ship has a storehouse between the console and the booster tanks: 256 slots of cargo space, about half a cargo rocket. AAI Containers & Warehouses is now required.
     - The repaired ship has a laser turret in the tip of its nose, against the asteroids met on the way to orbit, and an accumulator on each side of the front substation.

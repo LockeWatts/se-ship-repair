@@ -48,6 +48,7 @@ recipe("se-spaceship-ion-engine", { I("se-spaceship-rocket-engine", 1), I("low-d
 recipe("se-spaceship-ion-booster-tank", { I("storage-tank", 1), I("electric-engine-unit", 4), I("se-holmium-solenoid", 8), I("se-beryllium-plate", 10), I("se-holmium-cable", 40) })
 recipe("se-spaceship-clamp", { I("se-aeroframe-scaffold", 10), I("se-heavy-girder", 6), I("electric-engine-unit", 10), I("processing-unit", 10) })
 recipe("se-space-pipe", { I("steel-plate", 1) }, "space-crafting")
+recipe("aai-storehouse", { I("steel-plate", 100), I("concrete", 50) })
 data.raw.container["aai-storehouse"] = { type = "container", name = "aai-storehouse", inventory_size = 256 }
 data.raw["storage-tank"] = { ["se-spaceship-rocket-booster-tank"] = { type = "storage-tank", name = "se-spaceship-rocket-booster-tank", fluid_box = { volume = 100000 } } }
 data.raw.fluid = { ["se-liquid-rocket-fuel"] = { type = "fluid", name = "se-liquid-rocket-fuel", fuel_value = "2MJ" } }
@@ -193,8 +194,10 @@ function count(name) local n = 0 for _, e in ipairs(world.entities) do if e.name
   local sx, sy = storage.site.position.x - 0.9, storage.site.position.y + 0.6
   local chest = add("iron-chest", sx + 1, sy + 1, "container") add("tree-01", sx - 2, sy + 2, "tree", "neutral")
   add("crash-site-spaceship-wreck-small-1", sx + 2, sy - 3, "simple-entity-with-owner", "neutral") local me = add("character", sx, sy - 5.5, "character")
+  handlers.command({ player_index = 1 }) advance(1)
+  note("stage 3 done: stage=" .. storage.stage .. " site=" .. storage.site.name .. " outlines shown=" .. world.rectangles)
   handlers.command({ player_index = 1 }) advance(2)
-  note("stage 3 done, blocked: state=" .. storage.state .. " origin=" .. ser(storage.origin) .. " outlines shown=" .. world.rectangles)
+  note("stage 4 done, blocked: state=" .. storage.state .. " origin=" .. ser(storage.origin) .. " outlines shown=" .. world.rectangles)
   chest.destroy() advance(1)
   note("cleared: state=" .. storage.state .. " tiles=" .. #world.tiles .. " walls=" .. count("se-spaceship-wall") .. " gates=" .. count("se-spaceship-gate")
     .. " consoles=" .. count("se-spaceship-console") .. " engines=" .. count("se-spaceship-rocket-engine") .. " tanks=" .. count("se-spaceship-rocket-booster-tank")
