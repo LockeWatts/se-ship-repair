@@ -41,6 +41,9 @@ SUBSTATION, PIPE = (70, 150, 110), (120, 190, 200)
 for substation in layout.substations.values():
     block(substation.x, substation.y, 2, 2, SUBSTATION, "Sub")
 SOLAR = (60, 80, 150)
+STORE = (150, 120, 60)
+for store in layout.storehouses.values():
+    block(store.x, store.y, 4, 4, STORE, "Storehouse\n4 x 4")
 for panel in layout.solar_panels.values():
     block(panel.x, panel.y, 3, 3, SOLAR, "Solar\npanel")
 for pipe in layout.pipes.values():
@@ -54,12 +57,12 @@ lx, ly = PAD + W * T + 36, PAD + 6
 counts = built.counts
 legend = [(FLOOR, "Floor", counts.floor), (WALL, "Wall", counts.wall), (GATE, "Gate", counts.gate),
           ((60, 120, 190), "Console", counts.console), ((170, 90, 60), "Booster tank", counts.tank), ((190, 60, 60), "Rocket engine", counts.engine),
-          (SUBSTATION, "Substation", counts.substation), (SOLAR, "Solar panel", counts.solar), (PIPE, "Space pipe (fuel inlet)", counts.pipe)]
+          (SUBSTATION, "Substation", counts.substation), (SOLAR, "Solar panel", counts.solar), (STORE, "Storehouse", counts.storehouse), (PIPE, "Space pipe (fuel inlet)", counts.pipe)]
 d.text((lx, ly), "%d x %d tiles overall" % (W, H), font=font, fill=(235, 235, 235)); ly += 34
 for colour, name, count in legend:
     d.rectangle([lx, ly, lx + 20, ly + 20], fill=colour, outline=(28, 28, 28))
     d.text((lx + 30, ly + 10), "%s  x %d" % (name, int(count)), font=font, fill=(220, 220, 220), anchor="lm"); ly += 30
-free = int(counts.floor) - int(counts.wall) - int(counts.gate) - 16 * int(counts.console) - 9 * int(counts.tank) - 12 * int(counts.engine) - 4 * int(counts.substation) - 9 * int(counts.solar) - int(counts.pipe)
+free = int(counts.floor) - int(counts.wall) - int(counts.gate) - 16 * int(counts.console) - 9 * int(counts.tank) - 12 * int(counts.engine) - 4 * int(counts.substation) - 9 * int(counts.solar) - 16 * int(counts.storehouse) - int(counts.pipe)
 ly += 14
 d.multiline_text((lx, ly), "Free interior floor:\n%d tiles" % free, font=small, fill=(170, 170, 170))
 wx, wy = lx + 230, PAD + 60

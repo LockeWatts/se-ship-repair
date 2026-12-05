@@ -27,7 +27,7 @@ hull = {(int(t.x), int(t.y)) for t in built.tiles.values()}
 walls = {(int(t.x), int(t.y)) for t in built.walls.values()}
 gates = {(int(g.x), int(g.y)) for g in layout.gates.values()}
 part_tiles = {}
-for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines"), ("substation", "substations"), ("solar", "solar_panels")):
+for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines"), ("substation", "substations"), ("solar", "solar_panels"), ("storehouse", "storehouses")):
     for i, centre in enumerate(layout[key].values()):
         part_tiles[(part, i)] = {(int(t.x), int(t.y)) for t in shared.part_tiles(part, centre).values()}
 for i, pipe in enumerate(layout.pipes.values()):
@@ -110,12 +110,16 @@ print("  %d hull tiles, %d walls, length-to-width %.2f: stress about %.0f of the
 check(stress < 300, "structural stress is under the base limit")
 free = len(floor) - sum(len(v) for k, v in part_tiles.items() if k[0] != "engine") - len(engine_tiles - bulkheads)
 print("  free interior floor: %d tiles" % free)
+SLOTS, TANK = 256, 100000                                                  # an AAI storehouse; a booster tank
+carried = len(layout.storehouses) * SLOTS * 0.5 + len(layout.tanks) * TANK / 4000
+print("  carrying stress: %d storehouse slots and %d booster tanks come to %.0f" % (len(layout.storehouses) * SLOTS, len(layout.tanks), carried))
+check(carried <= 300, "carrying stress is within the base limit")
 check(free >= 0.1 * len(hull), "a tenth of the hull is empty floor, for SE's full empty-floor credit")
 
 print("Starting fuel (config.fuel_margin; SE: delta-v x stress x 135 kJ, fuel worth 2 MJ)")
 config = L.eval('(require("config"))')
 launch = config.se_launch
-flown = stress - 0.1 * len(hull)
+flown = max(stress - 0.1 * len(hull), carried)
 for label, radius in (("default planet size", 10000 / 6 * (6 + math.log2(1 / 6))), ("largest planet size", 10000)):
     up = (launch.planet_delta_v + radius) * flown * launch.joules / 2e6
     down = launch.orbit_delta_v * flown * launch.joules / 2e6

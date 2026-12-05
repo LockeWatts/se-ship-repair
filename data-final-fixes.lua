@@ -53,7 +53,12 @@ end
 local function fuel_cost()
   local fluid, recipe = data.raw.fluid[shared.fuel], data.raw.recipe[shared.fuel_recipe]
   if not (fluid and recipe) then return {} end
-  local fuel = shared.round_trip_fuel(counts, config.se_launch.default_radius, joules(fluid.fuel_value), config.se_launch, config.fuel_margin)
+  local storehouse, tank = data.raw.container[shared.parts.storehouse], data.raw["storage-tank"][shared.parts.tank]
+  local cargo = {
+    slots = storehouse and storehouse.inventory_size,
+    tank_volume = tank and tank.fluid_box and tank.fluid_box.volume,
+  }
+  local fuel = shared.round_trip_fuel(counts, config.se_launch.default_radius, joules(fluid.fuel_value), cargo, config.se_launch, config.fuel_margin)
   local made = 0
   for _, result in pairs(recipe.results or {}) do
     if result.name == shared.fuel then made = result.amount or 0 end

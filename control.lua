@@ -295,7 +295,12 @@ local function starting_fuel(surface, counts)
     if zone and zone.radius then radius = zone.radius end
   end
   local fuel = prototypes.fluid[shared.fuel]
-  return shared.round_trip_fuel(counts, radius, fuel and fuel.fuel_value, se, config.fuel_margin)
+  local storehouse, tank = prototypes.entity[shared.parts.storehouse], prototypes.entity[shared.parts.tank]
+  local cargo = {
+    slots = storehouse and storehouse.get_inventory_size(defines.inventory.chest),
+    tank_volume = tank and tank.fluid_capacity,
+  }
+  return shared.round_trip_fuel(counts, radius, fuel and fuel.fuel_value, cargo, se, config.fuel_margin)
 end
 
 local function build_ship(surface, origin, force, site, removable, characters)
@@ -336,6 +341,7 @@ local function build_ship(surface, origin, force, site, removable, characters)
   -- Substations wire themselves to each other, and to any of the player's poles in reach.
   for _, substation in ipairs(layout.substations) do put("substation", substation) end
   for _, panel in ipairs(layout.solar_panels) do put("solar", panel) end
+  for _, storehouse in ipairs(layout.storehouses) do put("storehouse", storehouse) end
   local tanks = {}
   for _, tank in ipairs(layout.tanks) do table.insert(tanks, put("tank", tank)) end
   for _, pipe in ipairs(layout.pipes) do put("pipe", { x = pipe.x + 0.5, y = pipe.y + 0.5 }) end

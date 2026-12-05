@@ -31,13 +31,14 @@ shared.parts = {
   tank = "se-spaceship-rocket-booster-tank",
   substation = "substation",
   solar = "solar-panel",
+  storehouse = "aai-storehouse",
   pipe = "se-space-pipe",
 }
 shared.fuel = "se-liquid-rocket-fuel"
 -- The item the fuel is made from is found from this recipe, to charge for the fuel.
 shared.fuel_recipe = "se-liquid-rocket-fuel"
--- Which parts each repair stage pays for. The substations, solar panels and pipes are
--- not charged for; the starting fuel is charged in the last stage.
+-- Which parts each repair stage pays for. The substations, solar panels, storehouse and
+-- pipes are not charged for; the starting fuel is charged in the last stage.
 shared.stage_parts = {
   { "floor", "wall", "gate" },
   { "console" },
@@ -53,13 +54,15 @@ shared.stage_parts = {
 -- (spaceship-integrity.lua): no more than a third of the width may be flat, and each
 -- side must step back over several rows.
 --
---   rows 4-5    a substation (2 x 2) directly north of the console, to power it
---   rows 6-9    console (4 x 4)
---   rows 6-8    two solar panels (3 x 3), one each side of the console and level with
+--   rows 3-4    a substation (2 x 2) directly north of the console, to power it
+--   rows 5-8    console (4 x 4)
+--   rows 5-7    two solar panels (3 x 3), one each side of the console and level with
 --               its front edge, filling the space out to the side walls. The console
 --               needs only a trickle and the engines 100 kW each while flying; a panel
 --               gives 60 kW at noon on the ground and about five times that in space
 --               near the home planet.
+--   rows 10-13  a storehouse (4 x 4, from AAI Containers) for cargo, with a clear row
+--               between it and the console
 --   row 11      a gate in each side wall
 --   rows 14-16  two booster tanks (3 x 3) side by side, joined to each other, each
 --               feeding straight into the engine below it; a space pipe on the outer
@@ -73,9 +76,10 @@ shared.layout = {
   length = 21,
   front = { 4, 3, 2, 1, 0, 0, 0, 0, 1, 2, 3, 4 },
   -- Entity centres, measured from the top-left corner of the bounding box.
-  consoles = { { x = 6, y = 8 } },
-  substations = { { x = 6, y = 5 }, { x = 6, y = 19 } },
-  solar_panels = { { x = 2.5, y = 7.5 }, { x = 9.5, y = 7.5 } },
+  consoles = { { x = 6, y = 7 } },
+  substations = { { x = 6, y = 4 }, { x = 6, y = 19 } },
+  solar_panels = { { x = 2.5, y = 6.5 }, { x = 9.5, y = 6.5 } },
+  storehouses = { { x = 6, y = 12 } },
   tanks = { { x = 4.5, y = 15.5 }, { x = 7.5, y = 15.5 } },
   engines = { { x = 3.5, y = 19 }, { x = 8.5, y = 19 } },
   -- Tile coordinates of the gates and of the fuel pipes.
@@ -91,6 +95,7 @@ shared.part_size = {
   engine = { w = 3, h = 4 },
   substation = { w = 2, h = 2 },
   solar = { w = 3, h = 3 },
+  storehouse = { w = 4, h = 4 },
 }
 
 function shared.in_hull(x, y)
@@ -143,19 +148,24 @@ function shared.build_layout()
     counts = {
       floor = #tiles, wall = #walls, gate = #l.gates,
       console = #l.consoles, engine = #l.engines, tank = #l.tanks,
-      substation = #l.substations, solar = #l.solar_panels, pipe = #l.pipes,
+      substation = #l.substations, solar = #l.solar_panels, storehouse = #l.storehouses, pipe = #l.pipes,
     },
   }
 end
 
 -- Liquid rocket fuel for a round trip to orbit from a planet of the given radius: see
 -- config.fuel_margin. `launch` is config.se_launch, and `fuel_value` the fuel's energy
--- in joules per unit.
-function shared.round_trip_fuel(counts, radius, fuel_value, launch, margin)
+-- in joules per unit. `cargo` gives the slots in one storehouse and the volume of one
+-- booster tank.
+function shared.round_trip_fuel(counts, radius, fuel_value, cargo, launch, margin)
   if not fuel_value or fuel_value <= 0 then return 0 end
   -- SE's structural stress for this hull: a point per tile, less three quarters of a
   -- point per wall and the allowance for empty floor, a tenth of the tiles.
-  local stress = counts.floor * 0.9 - counts.wall * 0.75
+  local structure = counts.floor * 0.9 - counts.wall * 0.75
+  -- Its other measure is what the ship can carry: half a point per container slot and a
+  -- point per 4,000 of booster tank. A launch is charged on the larger of the two.
+  local carried = counts.storehouse * (cargo.slots or 0) * 0.5 + counts.tank * (cargo.tank_volume or 0) / 4000
+  local stress = math.max(structure, carried)
   local energy = (launch.planet_delta_v + radius + launch.orbit_delta_v) * stress * launch.joules
   return math.ceil(energy * (1 + margin) / fuel_value / 1000) * 1000
 end

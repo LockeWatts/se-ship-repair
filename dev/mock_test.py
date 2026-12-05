@@ -48,6 +48,8 @@ recipe("se-spaceship-ion-engine", { I("se-spaceship-rocket-engine", 1), I("low-d
 recipe("se-spaceship-ion-booster-tank", { I("storage-tank", 1), I("electric-engine-unit", 4), I("se-holmium-solenoid", 8), I("se-beryllium-plate", 10), I("se-holmium-cable", 40) })
 recipe("se-spaceship-clamp", { I("se-aeroframe-scaffold", 10), I("se-heavy-girder", 6), I("electric-engine-unit", 10), I("processing-unit", 10) })
 recipe("se-space-pipe", { I("steel-plate", 1) }, "space-crafting")
+data.raw.container["aai-storehouse"] = { type = "container", name = "aai-storehouse", inventory_size = 256 }
+data.raw["storage-tank"] = { ["se-spaceship-rocket-booster-tank"] = { type = "storage-tank", name = "se-spaceship-rocket-booster-tank", fluid_box = { volume = 100000 } } }
 data.raw.fluid = { ["se-liquid-rocket-fuel"] = { type = "fluid", name = "se-liquid-rocket-fuel", fuel_value = "2MJ" } }
 data.raw.recipe["se-liquid-rocket-fuel"] = { type = "recipe", name = "se-liquid-rocket-fuel", categories = { "fuel-refining" }, ingredients = { I("rocket-fuel", 1) }, results = { { type = "fluid", name = "se-liquid-rocket-fuel", amount = 50 } } }
 SEItemNames = { get_glass_name = function() return "glass" end }
@@ -119,7 +121,10 @@ world.radius = 10000 / 6 * (6 + math.log(1 / 6) / math.log(2))
 remote = { interfaces = { ["space-exploration"] = { get_zone_from_surface_index = true } } }
 function remote.call(interface, name, args) assert(interface == "space-exploration" and name == "get_zone_from_surface_index" and args.surface_index == 1)
   return { type = "planet", radius = world.radius } end
-prototypes = { fluid = { ["se-liquid-rocket-fuel"] = { fuel_value = 2000000 } } }
+prototypes = { fluid = { ["se-liquid-rocket-fuel"] = { fuel_value = 2000000 } }, entity = {
+  ["aai-storehouse"] = { get_inventory_size = function(index) assert(index == defines.inventory.chest) return 256 end },
+  ["se-spaceship-rocket-booster-tank"] = { fluid_capacity = 100000 } } }
+defines.inventory = { chest = 1 }
 function surface.create_entity(spec) return make_entity(surface, spec, spec.name:find("wall") and "wall" or nil) end
 function surface.find_entities_filtered(filter) local found = {}
   for _, e in ipairs(world.entities) do local ok = true
@@ -193,11 +198,11 @@ function count(name) local n = 0 for _, e in ipairs(world.entities) do if e.name
   chest.destroy() advance(1)
   note("cleared: state=" .. storage.state .. " tiles=" .. #world.tiles .. " walls=" .. count("se-spaceship-wall") .. " gates=" .. count("se-spaceship-gate")
     .. " consoles=" .. count("se-spaceship-console") .. " engines=" .. count("se-spaceship-rocket-engine") .. " tanks=" .. count("se-spaceship-rocket-booster-tank")
-    .. " substations=" .. count("substation") .. " solar panels=" .. count("solar-panel") .. " pipes=" .. count("se-space-pipe")
+    .. " substations=" .. count("substation") .. " solar panels=" .. count("solar-panel") .. " storehouses=" .. count("aai-storehouse") .. " pipes=" .. count("se-space-pipe")
     .. " trees=" .. count("tree-01") .. " fragments=" .. count("crash-site-spaceship-wreck-small-1") .. " sites=" .. count("sesr-repair-site-propulsion") .. " character moved=" .. tostring(me.teleported)
     .. " outlines shown=" .. world.rectangles .. " stored=" .. tostring(storage.outline))
   for _, e in ipairs(world.entities) do if e.name == "se-spaceship-console" or e.name == "se-spaceship-rocket-engine" or e.name == "se-spaceship-rocket-booster-tank" or e.name == "se-spaceship-gate"
-      or e.name == "substation" or e.name == "solar-panel" or e.name == "se-space-pipe" then
+      or e.name == "substation" or e.name == "solar-panel" or e.name == "aai-storehouse" or e.name == "se-space-pipe" then
     note("   " .. e.name .. " at " .. ser(e.position) .. " raised=" .. tostring(e.raised) .. " dir=" .. tostring(e.direction) .. (e.fluid and (" fuel=" .. e.fluid) or "")) end end
   advance(3) note("later: state=" .. storage.state)
   for _, line in ipairs(log_lines) do note("   " .. line:sub(1, 150)) end
