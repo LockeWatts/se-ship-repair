@@ -125,7 +125,12 @@ local player_force = { name = "player", valid = true, print = say("FORCE: ") }
 function player_force.get_spawn_position() return { x = 0, y = 0 } end
 local neutral = { name = "neutral", valid = true, print = say("NEUTRAL: ") }
 game = { tick = 0, surfaces = { nauvis = surface }, forces = { player = player_force, neutral = neutral }, print = say("GAME: ") }
-rendering = { draw_rectangle = function() world.rectangles = world.rectangles + 1 end }
+rendering = { draw_rectangle = function(spec)
+  assert(not spec.time_to_live, "the outline should stay until it is removed")
+  world.rectangles = world.rectangles + 1
+  local r = { valid = true }
+  function r.destroy() r.valid = false world.rectangles = world.rectangles - 1 end
+  return r end }
 defines.relative_gui_type = { assembling_machine_gui = "assembling-machine-gui" } defines.relative_gui_position = { right = "right" }
 defines.events = { on_gui_opened = "opened", on_gui_closed = "closed" }
 local function element(spec, parent) local e = { name = spec.name, type = spec.type, caption = spec.caption, value = spec.value, style = {}, children = {} }
@@ -164,17 +169,23 @@ function count(name) local n = 0 for _, e in ipairs(world.entities) do if e.name
   storage.site.products_finished = 100 advance(1)
   note("stage 1 done: stage=" .. storage.stage .. " site=" .. storage.site.name)
   handlers.command({ player_index = 1 }) advance(1)
-  note("stage 2 done: stage=" .. storage.stage .. " site=" .. storage.site.name .. " outline drawn=" .. world.rectangles)
+  note("stage 2 done: stage=" .. storage.stage .. " site=" .. storage.site.name .. " outlines shown=" .. world.rectangles)
+  storage.site.products_finished = 7 advance(30)
+  note("30 s into stage 3: outlines shown=" .. world.rectangles)
+  -- An outline that has gone missing (a save from before it stayed up) comes back.
+  storage.outline.destroy() storage.outline = nil advance(1)
+  note("after losing the outline: outlines shown=" .. world.rectangles)
   -- Put a player's chest, a tree, a wreck fragment and a character inside the footprint.
   local sx, sy = storage.site.position.x - 0.9, storage.site.position.y + 0.6
   local chest = add("iron-chest", sx + 1, sy + 1, "container") add("tree-01", sx - 2, sy + 2, "tree", "neutral")
   add("crash-site-spaceship-wreck-small-1", sx + 2, sy - 3, "simple-entity-with-owner", "neutral") local me = add("character", sx, sy - 5.5, "character")
   handlers.command({ player_index = 1 }) advance(2)
-  note("stage 3 done, blocked: state=" .. storage.state .. " origin=" .. ser(storage.origin) .. " outlines=" .. world.rectangles)
+  note("stage 3 done, blocked: state=" .. storage.state .. " origin=" .. ser(storage.origin) .. " outlines shown=" .. world.rectangles)
   chest.destroy() advance(1)
   note("cleared: state=" .. storage.state .. " tiles=" .. #world.tiles .. " walls=" .. count("se-spaceship-wall") .. " gates=" .. count("se-spaceship-gate")
     .. " consoles=" .. count("se-spaceship-console") .. " engines=" .. count("se-spaceship-rocket-engine") .. " tanks=" .. count("se-spaceship-rocket-booster-tank")
-    .. " trees=" .. count("tree-01") .. " fragments=" .. count("crash-site-spaceship-wreck-small-1") .. " sites=" .. count("sesr-repair-site-propulsion") .. " character moved=" .. tostring(me.teleported))
+    .. " trees=" .. count("tree-01") .. " fragments=" .. count("crash-site-spaceship-wreck-small-1") .. " sites=" .. count("sesr-repair-site-propulsion") .. " character moved=" .. tostring(me.teleported)
+    .. " outlines shown=" .. world.rectangles .. " stored=" .. tostring(storage.outline))
   for _, e in ipairs(world.entities) do if e.name == "se-spaceship-console" or e.name == "se-spaceship-rocket-engine" or e.name == "se-spaceship-rocket-booster-tank" or e.name == "se-spaceship-gate" then
     note("   " .. e.name .. " at " .. ser(e.position) .. " raised=" .. tostring(e.raised) .. " dir=" .. tostring(e.direction)) end end
   advance(3) note("later: state=" .. storage.state)

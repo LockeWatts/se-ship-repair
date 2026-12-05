@@ -30,7 +30,7 @@ Two of Space Exploration's own prototypes do change. The first two spaceship int
 ## Good to know
 
 - The wreck can no longer be mined or destroyed.
-- The finished ship needs a 12 x 21 tile area centred on the wreck. It is outlined when the last stage begins. Trees, rocks and loose wreckage are cleared automatically; anything you built there has to be moved first, and the mod tells you what is in the way.
+- The finished ship needs a 12 x 21 tile area centred on the wreck. It is outlined from the start of the last stage until the ship is built. Trees, rocks and loose wreckage are cleared automatically; anything you built there has to be moved first, and the mod tells you what is in the way.
 - Added to an existing save where the wreck is gone, the mod places a repair site near spawn.
 - Repair costs and timings are set in `config.lua`, the ship's layout in `shared.lua`, and the crude part recipes in `crude-recipes.lua`.
 - The ship has a tapered nose and scores 100% on Space Exploration's streamlining.

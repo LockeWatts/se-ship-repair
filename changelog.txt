@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.2
+Date: 05. 12. 2026
+  Changes:
+    - The outline of where the repaired ship will stand now stays up through the whole propulsion stage, until the ship is built. It used to fade after 20 seconds.
+---------------------------------------------------------------------------------------------------
 Version: 0.6.1
 Date: 21. 11. 2026
   Info:

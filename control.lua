@@ -90,9 +90,13 @@ local function footprint_area(origin)
   }
 end
 
-local function draw_footprint(surface, origin, force, ticks)
+-- The outline of where the finished ship will stand. It is drawn when the last
+-- stage begins and stays until the ship is built. Calling this again while it
+-- is up does nothing, so it also restores an outline that has gone missing.
+local function show_footprint(surface, origin, force)
+  if storage.outline and storage.outline.valid then return end
   local area = footprint_area(origin)
-  rendering.draw_rectangle{
+  storage.outline = rendering.draw_rectangle{
     color = { 1, 0.6, 0.1 },
     width = 4,
     filled = false,
@@ -100,8 +104,12 @@ local function draw_footprint(surface, origin, force, ticks)
     right_bottom = area.right_bottom,
     surface = surface,
     forces = { force },
-    time_to_live = ticks,
   }
+end
+
+local function hide_footprint()
+  if storage.outline and storage.outline.valid then storage.outline.destroy() end
+  storage.outline = nil
 end
 
 --------------------------------------------------------------------------------
@@ -193,10 +201,13 @@ local function repair()
   local site, stage = storage.site, storage.stage
   if not (site and site.valid) then
     -- The site has vanished (removed in the editor, for instance). Start again.
+    hide_footprint()
     storage.state = "searching"
     storage.search_from = game.tick
     return
   end
+  -- Through the whole last stage, show where the finished ship will stand.
+  if stage == shared.final_stage then show_footprint(site.surface, ship_origin(site), site.force) end
   -- The wreck counts its own finished crafts, and each craft is one step.
   local done = site.products_finished
   if storage.force_complete then
@@ -213,14 +224,14 @@ local function repair()
     site.destroy()
     local next_site = create_site(surface, position, force, stage + 1)
     if not next_site then
+      hide_footprint()
       storage.state = "searching"
       storage.search_from = game.tick
       return
     end
     tell(force, { "sesr.stage-complete-" .. shared.stage_keys[stage], gps(position, surface) })
     if stage + 1 == shared.final_stage then
-      -- Show where the finished ship will stand, so the area can be kept clear.
-      draw_footprint(surface, ship_origin(next_site), force, 60 * 20)
+      show_footprint(surface, ship_origin(next_site), force)
       tell(force, { "sesr.footprint-notice", shared.layout.width, shared.layout.length })
     end
   else
@@ -291,6 +302,7 @@ local function build_ship(surface, origin, force, site, removable, characters)
   spill_contents(site)
   site.destroy()
   storage.site = nil
+  hide_footprint()
 
   local built = shared.build_layout()
   local tiles = {}
@@ -335,6 +347,7 @@ end
 local function clear_and_build()
   local site, origin = storage.site, storage.origin
   if not (site and site.valid and origin) then
+    hide_footprint()
     storage.state = "searching"
     storage.search_from = game.tick
     return
@@ -342,7 +355,7 @@ local function clear_and_build()
   local surface, force = site.surface, site.force
   local removable, blockers, characters = survey(surface, origin, site)
   if #blockers > 0 then
-    draw_footprint(surface, origin, force, CHECK_INTERVAL + 5)
+    show_footprint(surface, origin, force)
     local example = blockers[1]
     warn(force, { "sesr.footprint-blocked", #blockers, example.localised_name, gps(example.position, surface) })
     return
