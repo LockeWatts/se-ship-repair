@@ -2,7 +2,7 @@
 Version: 0.7.1
 Date: 05. 12. 2026
   Changes:
-    - The repaired ship has two solar panels, one each side of the centre aisle between the console and the booster tanks, so it powers its own console and engines.
+    - The repaired ship has two solar panels, one each side of the console and level with its front edge, so it powers its own console and engines.
 ---------------------------------------------------------------------------------------------------
 Version: 0.7.0
 Date: 05. 12. 2026

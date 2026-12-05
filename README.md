@@ -12,7 +12,7 @@ The crashed ship becomes a repair site, and each stage is done a little at a tim
 2. **Systems** (20 steps): the spaceship console.
 3. **Propulsion** (20 steps): the rocket engines and booster tanks. This stage needs the new Spaceship repair technology.
 
-When the last stage finishes, the wreck is replaced by a complete spaceship about its own size. It is an ordinary Space Exploration ship from then on. It powers itself: two solar panels amidships feed two substations, one by the console and one between the engines. Its booster tanks hold enough liquid rocket fuel to launch, reach orbit and come back down once, and a space pipe beside each tank is where you pipe in more.
+When the last stage finishes, the wreck is replaced by a complete spaceship about its own size. It is an ordinary Space Exploration ship from then on. It powers itself: two solar panels beside the console feed two substations, one by the console and one between the engines. Its booster tanks hold enough liquid rocket fuel to launch, reach orbit and come back down once, and a space pipe beside each tank is where you pipe in more.
 
 In total each stage costs about half of what the same parts cost to craft with the crude recipes, which is close to what Space Exploration's own recipes would charge. The fuel the ship starts with is new, not salvage, so the propulsion stage also takes it at full price: 80 rocket fuel a step.
 
