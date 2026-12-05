@@ -27,7 +27,8 @@ hull = {(int(t.x), int(t.y)) for t in built.tiles.values()}
 walls = {(int(t.x), int(t.y)) for t in built.walls.values()}
 gates = {(int(g.x), int(g.y)) for g in layout.gates.values()}
 part_tiles = {}
-for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines"), ("substation", "substations"), ("solar", "solar_panels"), ("storehouse", "storehouses")):
+for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines"), ("substation", "substations"), ("solar", "solar_panels"), ("storehouse", "storehouses"),
+                  ("accumulator", "accumulators"), ("turret", "turrets")):
     for i, centre in enumerate(layout[key].values()):
         part_tiles[(part, i)] = {(int(t.x), int(t.y)) for t in shared.part_tiles(part, centre).values()}
 for i, pipe in enumerate(layout.pipes.values()):
@@ -62,8 +63,8 @@ for i in range(len(layout.pipes)):
 
 print("Power (a substation supplies 9 tiles each way from its centre)")
 REACH = 9
-HALF = {"console": (1.6, 1.6), "engine": (1.45, 1.95), "solar": (1.35, 1.35)}   # collision boxes
-for part, key in (("console", "consoles"), ("engine", "engines"), ("solar", "solar_panels")):
+HALF = {"console": (1.6, 1.6), "engine": (1.45, 1.95), "solar": (1.35, 1.35), "accumulator": (0.8, 0.8), "turret": (0.7, 0.7)}   # collision boxes
+for part, key in (("console", "consoles"), ("engine", "engines"), ("solar", "solar_panels"), ("accumulator", "accumulators"), ("turret", "turrets")):
     for i, centre in enumerate(layout[key].values()):
         w, h = HALF[part]
         powered = any(abs(centre.x - s.x) < REACH + w and abs(centre.y - s.y) < REACH + h for s in layout.substations.values())

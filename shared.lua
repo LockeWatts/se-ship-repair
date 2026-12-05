@@ -32,13 +32,15 @@ shared.parts = {
   substation = "substation",
   solar = "solar-panel",
   storehouse = "aai-storehouse",
+  accumulator = "accumulator",
+  turret = "laser-turret",
   pipe = "se-space-pipe",
 }
 shared.fuel = "se-liquid-rocket-fuel"
 -- The item the fuel is made from is found from this recipe, to charge for the fuel.
 shared.fuel_recipe = "se-liquid-rocket-fuel"
--- Which parts each repair stage pays for. The substations, solar panels, storehouse and
--- pipes are not charged for; the starting fuel is charged in the last stage.
+-- Which parts each repair stage pays for. The substations, solar panels, accumulators,
+-- laser turret, storehouse and pipes are not charged for; the starting fuel is charged in the last stage.
 shared.stage_parts = {
   { "floor", "wall", "gate" },
   { "console" },
@@ -54,7 +56,10 @@ shared.stage_parts = {
 -- (spaceship-integrity.lua): no more than a third of the width may be flat, and each
 -- side must step back over several rows.
 --
---   rows 3-4    a substation (2 x 2) directly north of the console, to power it
+--   rows 1-2    a laser turret (2 x 2) in the tip of the nose, against the asteroids
+--               met on the way to orbit
+--   rows 3-4    a substation (2 x 2) directly north of the console, to power it, with
+--               an accumulator (2 x 2) on each side of it
 --   rows 5-8    console (4 x 4)
 --   rows 5-7    two solar panels (3 x 3), one each side of the console and level with
 --               its front edge, filling the space out to the side walls. The console
@@ -80,6 +85,8 @@ shared.layout = {
   substations = { { x = 6, y = 4 }, { x = 6, y = 19 } },
   solar_panels = { { x = 2.5, y = 6.5 }, { x = 9.5, y = 6.5 } },
   storehouses = { { x = 6, y = 12 } },
+  turrets = { { x = 6, y = 2 } },
+  accumulators = { { x = 4, y = 4 }, { x = 8, y = 4 } },
   tanks = { { x = 4.5, y = 15.5 }, { x = 7.5, y = 15.5 } },
   engines = { { x = 3.5, y = 19 }, { x = 8.5, y = 19 } },
   -- Tile coordinates of the gates and of the fuel pipes.
@@ -96,6 +103,8 @@ shared.part_size = {
   substation = { w = 2, h = 2 },
   solar = { w = 3, h = 3 },
   storehouse = { w = 4, h = 4 },
+  accumulator = { w = 2, h = 2 },
+  turret = { w = 2, h = 2 },
 }
 
 function shared.in_hull(x, y)
@@ -149,6 +158,7 @@ function shared.build_layout()
       floor = #tiles, wall = #walls, gate = #l.gates,
       console = #l.consoles, engine = #l.engines, tank = #l.tanks,
       substation = #l.substations, solar = #l.solar_panels, storehouse = #l.storehouses, pipe = #l.pipes,
+      accumulator = #l.accumulators, turret = #l.turrets,
     },
   }
 end

@@ -198,11 +198,11 @@ function count(name) local n = 0 for _, e in ipairs(world.entities) do if e.name
   chest.destroy() advance(1)
   note("cleared: state=" .. storage.state .. " tiles=" .. #world.tiles .. " walls=" .. count("se-spaceship-wall") .. " gates=" .. count("se-spaceship-gate")
     .. " consoles=" .. count("se-spaceship-console") .. " engines=" .. count("se-spaceship-rocket-engine") .. " tanks=" .. count("se-spaceship-rocket-booster-tank")
-    .. " substations=" .. count("substation") .. " solar panels=" .. count("solar-panel") .. " storehouses=" .. count("aai-storehouse") .. " pipes=" .. count("se-space-pipe")
+    .. " substations=" .. count("substation") .. " solar panels=" .. count("solar-panel") .. " storehouses=" .. count("aai-storehouse") .. " accumulators=" .. count("accumulator") .. " turrets=" .. count("laser-turret") .. " pipes=" .. count("se-space-pipe")
     .. " trees=" .. count("tree-01") .. " fragments=" .. count("crash-site-spaceship-wreck-small-1") .. " sites=" .. count("sesr-repair-site-propulsion") .. " character moved=" .. tostring(me.teleported)
     .. " outlines shown=" .. world.rectangles .. " stored=" .. tostring(storage.outline))
   for _, e in ipairs(world.entities) do if e.name == "se-spaceship-console" or e.name == "se-spaceship-rocket-engine" or e.name == "se-spaceship-rocket-booster-tank" or e.name == "se-spaceship-gate"
-      or e.name == "substation" or e.name == "solar-panel" or e.name == "aai-storehouse" or e.name == "se-space-pipe" then
+      or e.name == "substation" or e.name == "solar-panel" or e.name == "aai-storehouse" or e.name == "accumulator" or e.name == "laser-turret" or e.name == "se-space-pipe" then
     note("   " .. e.name .. " at " .. ser(e.position) .. " raised=" .. tostring(e.raised) .. " dir=" .. tostring(e.direction) .. (e.fluid and (" fuel=" .. e.fluid) or "")) end end
   advance(3) note("later: state=" .. storage.state)
   for _, line in ipairs(log_lines) do note("   " .. line:sub(1, 150)) end

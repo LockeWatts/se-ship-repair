@@ -342,6 +342,8 @@ local function build_ship(surface, origin, force, site, removable, characters)
   for _, substation in ipairs(layout.substations) do put("substation", substation) end
   for _, panel in ipairs(layout.solar_panels) do put("solar", panel) end
   for _, storehouse in ipairs(layout.storehouses) do put("storehouse", storehouse) end
+  for _, accumulator in ipairs(layout.accumulators) do put("accumulator", accumulator) end
+  for _, turret in ipairs(layout.turrets) do put("turret", turret, defines.direction.north) end
   local tanks = {}
   for _, tank in ipairs(layout.tanks) do table.insert(tanks, put("tank", tank)) end
   for _, pipe in ipairs(layout.pipes) do put("pipe", { x = pipe.x + 0.5, y = pipe.y + 0.5 }) end
