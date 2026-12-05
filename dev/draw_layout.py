@@ -37,6 +37,11 @@ for console in layout.consoles.values():
     block(console.x, console.y, 4, 4, (60, 120, 190), "Console\n4 x 4")
 for tank in layout.tanks.values():
     block(tank.x, tank.y, 3, 3, (170, 90, 60), "Booster\ntank")
+SUBSTATION, PIPE = (70, 150, 110), (120, 190, 200)
+for substation in layout.substations.values():
+    block(substation.x, substation.y, 2, 2, SUBSTATION, "Sub")
+for pipe in layout.pipes.values():
+    block(pipe.x + 0.5, pipe.y + 0.5, 1, 1, PIPE, "")
 for engine in layout.engines.values():
     block(engine.x, engine.y, 3, 4, (190, 60, 60), "Rocket\nengine")
 d.text((PAD + W * T / 2, PAD - 28), "NORTH (front of ship)", font=font, fill=(220, 220, 220), anchor="mm")
@@ -45,12 +50,13 @@ d.text((PAD + W * T / 2, PAD + H * T + 26), "engine exhaust", font=small, fill=(
 lx, ly = PAD + W * T + 36, PAD + 6
 counts = built.counts
 legend = [(FLOOR, "Floor", counts.floor), (WALL, "Wall", counts.wall), (GATE, "Gate", counts.gate),
-          ((60, 120, 190), "Console", counts.console), ((170, 90, 60), "Booster tank", counts.tank), ((190, 60, 60), "Rocket engine", counts.engine)]
+          ((60, 120, 190), "Console", counts.console), ((170, 90, 60), "Booster tank", counts.tank), ((190, 60, 60), "Rocket engine", counts.engine),
+          (SUBSTATION, "Substation", counts.substation), (PIPE, "Space pipe (fuel inlet)", counts.pipe)]
 d.text((lx, ly), "%d x %d tiles overall" % (W, H), font=font, fill=(235, 235, 235)); ly += 34
 for colour, name, count in legend:
     d.rectangle([lx, ly, lx + 20, ly + 20], fill=colour, outline=(28, 28, 28))
     d.text((lx + 30, ly + 10), "%s  x %d" % (name, int(count)), font=font, fill=(220, 220, 220), anchor="lm"); ly += 30
-free = int(counts.floor) - int(counts.wall) - int(counts.gate) - 16 * int(counts.console) - 9 * int(counts.tank) - 12 * int(counts.engine)
+free = int(counts.floor) - int(counts.wall) - int(counts.gate) - 16 * int(counts.console) - 9 * int(counts.tank) - 12 * int(counts.engine) - 4 * int(counts.substation) - int(counts.pipe)
 ly += 14
 d.multiline_text((lx, ly), "Free interior floor:\n%d tiles" % free, font=small, fill=(170, 170, 170))
 wx, wy = lx + 230, PAD + 60

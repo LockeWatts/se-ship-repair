@@ -282,7 +282,25 @@ local function place(surface, force, name, origin, offset, direction)
     raise_built = true,
     create_build_effect_smoke = false,
   }
-  return entity ~= nil
+  return entity
+end
+
+-- Liquid rocket fuel for a round trip to orbit from this surface: see config.fuel_margin.
+local function starting_fuel(surface, counts)
+  local se = config.se_launch
+  local radius = se.default_radius
+  local interface = remote.interfaces["space-exploration"]
+  if interface and interface.get_zone_from_surface_index then
+    local zone = remote.call("space-exploration", "get_zone_from_surface_index", { surface_index = surface.index })
+    if zone and zone.radius then radius = zone.radius end
+  end
+  -- SE's structural stress for this hull: a point per tile, less three quarters of a
+  -- point per wall and the allowance for empty floor, a tenth of the tiles.
+  local stress = counts.floor * 0.9 - counts.wall * 0.75
+  local energy = (se.planet_delta_v + radius + se.orbit_delta_v) * stress * se.joules
+  local fuel = prototypes.fluid[shared.fuel]
+  if not fuel or fuel.fuel_value <= 0 then return 0 end
+  return math.ceil(energy * (1 + config.fuel_margin) / fuel.fuel_value / 1000) * 1000
 end
 
 local function build_ship(surface, origin, force, site, removable, characters)
@@ -312,24 +330,28 @@ local function build_ship(surface, origin, force, site, removable, characters)
   surface.set_tiles(tiles, true, false, true, true)
 
   local complete = true
-  for _, wall in ipairs(built.walls) do
-    complete = place(surface, force, shared.parts.wall, origin, { x = wall.x + 0.5, y = wall.y + 0.5 }) and complete
+  local function put(part, offset, direction)
+    local entity = place(surface, force, shared.parts[part], origin, offset, direction)
+    if not entity then complete = false end
+    return entity
   end
-  for _, gate in ipairs(layout.gates) do
-    -- Gates sit in the side walls, so they run north to south.
-    complete = place(surface, force, shared.parts.gate, origin, { x = gate.x + 0.5, y = gate.y + 0.5 }, defines.direction.north) and complete
-  end
-  for _, tank in ipairs(layout.tanks) do
-    complete = place(surface, force, shared.parts.tank, origin, tank) and complete
-  end
-  for _, engine in ipairs(layout.engines) do
-    complete = place(surface, force, shared.parts.engine, origin, engine) and complete
+  for _, wall in ipairs(built.walls) do put("wall", { x = wall.x + 0.5, y = wall.y + 0.5 }) end
+  -- Gates sit in the side walls, so they run north to south.
+  for _, gate in ipairs(layout.gates) do put("gate", { x = gate.x + 0.5, y = gate.y + 0.5 }, defines.direction.north) end
+  -- Substations wire themselves to each other, and to any of the player's poles in reach.
+  for _, substation in ipairs(layout.substations) do put("substation", substation) end
+  local tanks = {}
+  for _, tank in ipairs(layout.tanks) do table.insert(tanks, put("tank", tank)) end
+  for _, pipe in ipairs(layout.pipes) do put("pipe", { x = pipe.x + 0.5, y = pipe.y + 0.5 }) end
+  for _, engine in ipairs(layout.engines) do put("engine", engine) end
+  -- Fuel for the first trip, shared between the tanks.
+  local fuel = starting_fuel(surface, built.counts)
+  for _, tank in ipairs(tanks) do
+    if fuel > 0 then tank.insert_fluid({ name = shared.fuel, amount = fuel / #tanks }) end
   end
   -- The console goes in last: building it is what makes Space Exploration register
   -- the ship and check its hull, so everything else should already be there.
-  for _, console in ipairs(layout.consoles) do
-    complete = place(surface, force, shared.parts.console, origin, console) and complete
-  end
+  for _, console in ipairs(layout.consoles) do put("console", console) end
 
   -- Anyone standing where a part now is gets moved to the nearest free spot.
   for _, character in pairs(characters) do

@@ -17,6 +17,19 @@ config.step_overrides = {
   [2] = { ["processing-unit"] = 10 },
 }
 
+-- The repaired ship starts with enough liquid rocket fuel for a round trip to orbit: a
+-- launch from the planet it is on, a launch from orbit to come back, and this share on
+-- top for the flying in between (0.1 = 10% extra). At the default planet size that is
+-- about 81,000 of the tanks' 200,000.
+config.fuel_margin = 0.1
+
+-- Space Exploration's launch cost, from its spaceship.lua and zone.lua. A launch takes
+-- `joules` of fuel per point of the ship's structural stress per unit of delta-v. A
+-- planet's delta-v is `planet_delta_v` plus its radius, and a launch from orbit counts
+-- as `orbit_delta_v`. `default_radius` is Nauvis at the default planet size, used if
+-- Space Exploration will not say how big the planet is.
+config.se_launch = { joules = 135000, planet_delta_v = 500, orbit_delta_v = 250, default_radius = 5692 }
+
 -- Seconds one step takes once its materials are in.
 config.step_time = 1
 

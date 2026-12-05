@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.7.0
+Date: 05. 12. 2026
+  Changes:
+    - The repaired ship has two substations: one directly north of the console and one between the engines, which need power too.
+    - The booster tanks now sit side by side in the middle of the ship, each still feeding the engine below it, with a space pipe on the outer side of each tank for piping in fuel.
+    - The ship starts with enough liquid rocket fuel to launch, reach orbit and return to the surface once: about 81,000 at the default planet size, more on a larger planet.
+---------------------------------------------------------------------------------------------------
 Version: 0.6.2
 Date: 05. 12. 2026
   Changes:

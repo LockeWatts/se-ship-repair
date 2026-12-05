@@ -29,8 +29,12 @@ shared.parts = {
   console = "se-spaceship-console",
   engine = "se-spaceship-rocket-engine",
   tank = "se-spaceship-rocket-booster-tank",
+  substation = "substation",
+  pipe = "se-space-pipe",
 }
--- Which parts each repair stage pays for.
+shared.fuel = "se-liquid-rocket-fuel"
+-- Which parts each repair stage pays for. The substations, the two pipes and the
+-- starting fuel are not charged for.
 shared.stage_parts = {
   { "floor", "wall", "gate" },
   { "console" },
@@ -46,21 +50,28 @@ shared.stage_parts = {
 -- (spaceship-integrity.lua): no more than a third of the width may be flat, and each
 -- side must step back over several rows.
 --
+--   rows 4-5    a substation (2 x 2) directly north of the console, to power it
 --   rows 6-9    console (4 x 4)
 --   row 11      a gate in each side wall
---   rows 14-16  two booster tanks (3 x 3), each feeding straight into the engine below it
+--   rows 14-16  two booster tanks (3 x 3) side by side, joined to each other, each
+--               feeding straight into the engine below it; a space pipe on the outer
+--               side of each tank is where fuel is piped in
 --   rows 17-20  two rocket engines (3 x 4), their tails forming part of the rear hull
+--   rows 18-19  a second substation between the engines, which need power as well: the
+--               first one's supply area stops three rows short of them
 -- An engine takes fuel through the top of its outer columns, and a tank gives it out
--- through the middle of each side, so each tank sits one column outboard of its engine.
+-- through the middle of each side, so each tank sits one column inboard of its engine.
 shared.layout = {
   length = 21,
   front = { 4, 3, 2, 1, 0, 0, 0, 0, 1, 2, 3, 4 },
   -- Entity centres, measured from the top-left corner of the bounding box.
   consoles = { { x = 6, y = 8 } },
-  tanks = { { x = 2.5, y = 15.5 }, { x = 9.5, y = 15.5 } },
+  substations = { { x = 6, y = 5 }, { x = 6, y = 19 } },
+  tanks = { { x = 4.5, y = 15.5 }, { x = 7.5, y = 15.5 } },
   engines = { { x = 3.5, y = 19 }, { x = 8.5, y = 19 } },
-  -- Tile coordinates of the gates.
+  -- Tile coordinates of the gates and of the fuel pipes.
   gates = { { x = 0, y = 11 }, { x = 11, y = 11 } },
+  pipes = { { x = 2, y = 15 }, { x = 9, y = 15 } },
 }
 shared.layout.width = #shared.layout.front
 
@@ -69,6 +80,7 @@ shared.part_size = {
   console = { w = 4, h = 4 },
   tank = { w = 3, h = 3 },
   engine = { w = 3, h = 4 },
+  substation = { w = 2, h = 2 },
 }
 
 function shared.in_hull(x, y)
@@ -121,6 +133,7 @@ function shared.build_layout()
     counts = {
       floor = #tiles, wall = #walls, gate = #l.gates,
       console = #l.consoles, engine = #l.engines, tank = #l.tanks,
+      substation = #l.substations, pipe = #l.pipes,
     },
   }
 end

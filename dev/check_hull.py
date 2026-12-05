@@ -3,7 +3,9 @@
 Re-implements, for our layout only, the two tests in SE's spaceship-integrity.lua that
 the shape has to pass: containment (no floor may touch the outside, diagonals included)
 and the streamlining score. Also checks that no part overlaps a wall or another part,
-that booster tanks line up with engine fuel inlets, and estimates structural integrity.
+that booster tanks line up with engine fuel inlets, that each fuel pipe touches a tank,
+that the substations reach the console and the engines, and estimates structural integrity
+and the fuel a round trip to orbit takes.
 
 Usage: python3 dev/check_hull.py      (needs `pip install lupa`)
 """
@@ -25,9 +27,11 @@ hull = {(int(t.x), int(t.y)) for t in built.tiles.values()}
 walls = {(int(t.x), int(t.y)) for t in built.walls.values()}
 gates = {(int(g.x), int(g.y)) for g in layout.gates.values()}
 part_tiles = {}
-for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines")):
+for part, key in (("console", "consoles"), ("tank", "tanks"), ("engine", "engines"), ("substation", "substations")):
     for i, centre in enumerate(layout[key].values()):
         part_tiles[(part, i)] = {(int(t.x), int(t.y)) for t in shared.part_tiles(part, centre).values()}
+for i, pipe in enumerate(layout.pipes.values()):
+    part_tiles[("pipe", i)] = {(int(pipe.x), int(pipe.y))}
 engine_tiles = set().union(*[v for k, v in part_tiles.items() if k[0] == "engine"])
 bulkheads = walls | gates | engine_tiles
 
@@ -48,6 +52,24 @@ for i, engine in enumerate(layout.engines.values()):
     for tank in layout.tanks.values():
         outlets.add((math.floor(tank.x), math.floor(tank.y + 1)))       # the tank's south-facing connection tile
     check(bool(inlets & outlets), "engine %d has a booster tank outlet directly above one of its inlets" % i)
+
+tank_sides = set()
+for tank in layout.tanks.values():
+    x, y = math.floor(tank.x), math.floor(tank.y)
+    tank_sides |= {(x - 2, y), (x + 2, y), (x, y - 2), (x, y + 2)}       # the tile outside each of the tank's four connections
+for i in range(len(layout.pipes)):
+    check(part_tiles[("pipe", i)] <= tank_sides, "fuel pipe %d sits on a booster tank connection" % i)
+
+print("Power (a substation supplies 9 tiles each way from its centre)")
+REACH = 9
+HALF = {"console": (1.6, 1.6), "engine": (1.45, 1.95)}                    # SE's collision boxes
+for part, key in (("console", "consoles"), ("engine", "engines")):
+    for i, centre in enumerate(layout[key].values()):
+        w, h = HALF[part]
+        powered = any(abs(centre.x - s.x) < REACH + w and abs(centre.y - s.y) < REACH + h for s in layout.substations.values())
+        check(powered, "%s %d is inside a substation's supply area" % (part, i))
+subs = list(layout.substations.values())
+check(all(any(a is not b and math.hypot(a.x - b.x, a.y - b.y) <= 18 for b in subs) for a in subs) or len(subs) < 2, "the substations are within wire reach of each other")
 
 print("Containment (SE: floor touching the outside in any of 8 directions is a leak)")
 floor = hull - bulkheads
@@ -82,5 +104,18 @@ ratio = length / (sum(widths.values()) / len(widths))
 if 1 + 0.05 * (ratio - 4) > 1: stress *= 1 + 0.05 * (ratio - 4)
 print("  %d hull tiles, %d walls, length-to-width %.2f: stress about %.0f of the 300 allowed without research" % (len(hull), len(walls), ratio, stress))
 check(stress < 300, "structural stress is under the base limit")
-print("  free interior floor: %d tiles" % (len(floor) - sum(len(v) for k, v in part_tiles.items() if k[0] != "engine") - len(engine_tiles - bulkheads)))
+free = len(floor) - sum(len(v) for k, v in part_tiles.items() if k[0] != "engine") - len(engine_tiles - bulkheads)
+print("  free interior floor: %d tiles" % free)
+check(free >= 0.1 * len(hull), "a tenth of the hull is empty floor, for SE's full empty-floor credit")
+
+print("Starting fuel (config.fuel_margin; SE: delta-v x stress x 135 kJ, fuel worth 2 MJ)")
+config = L.eval('(require("config"))')
+launch = config.se_launch
+flown = stress - 0.1 * len(hull)
+for label, radius in (("default planet size", 10000 / 6 * (6 + math.log2(1 / 6))), ("largest planet size", 10000)):
+    up = (launch.planet_delta_v + radius) * flown * launch.joules / 2e6
+    down = launch.orbit_delta_v * flown * launch.joules / 2e6
+    given = math.ceil((up + down) * (1 + config.fuel_margin) / 1000) * 1000
+    print("  %s: launch %d + launch from orbit %d = %d; the ship starts with %d" % (label, up, down, up + down, given))
+    check(given <= 100000 * len(layout.tanks), "that fits in the booster tanks")
 sys.exit(0 if ok else 1)

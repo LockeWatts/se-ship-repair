@@ -108,9 +108,16 @@ local function make_entity(surface, spec, kind)
   function e.get_output_inventory() return e.inv end
   function e.destroy() e.valid = false for i, other in ipairs(world.entities) do if other == e then table.remove(world.entities, i) break end end return true end
   function e.teleport(pos) e.position = pos e.teleported = true return true end
+  function e.insert_fluid(fluid) assert(fluid.name == "se-liquid-rocket-fuel") e.fluid = (e.fluid or 0) + fluid.amount return fluid.amount end
   world.entities[#world.entities + 1] = e
   return e end
-local surface = { name = "nauvis" }
+local surface = { name = "nauvis", index = 1 }
+-- Space Exploration says how big the planet is; the fuel's energy comes from its prototype.
+world.radius = 10000 / 6 * (6 + math.log(1 / 6) / math.log(2))
+remote = { interfaces = { ["space-exploration"] = { get_zone_from_surface_index = true } } }
+function remote.call(interface, name, args) assert(interface == "space-exploration" and name == "get_zone_from_surface_index" and args.surface_index == 1)
+  return { type = "planet", radius = world.radius } end
+prototypes = { fluid = { ["se-liquid-rocket-fuel"] = { fuel_value = 2000000 } } }
 function surface.create_entity(spec) return make_entity(surface, spec, spec.name:find("wall") and "wall" or nil) end
 function surface.find_entities_filtered(filter) local found = {}
   for _, e in ipairs(world.entities) do local ok = true
@@ -184,10 +191,12 @@ function count(name) local n = 0 for _, e in ipairs(world.entities) do if e.name
   chest.destroy() advance(1)
   note("cleared: state=" .. storage.state .. " tiles=" .. #world.tiles .. " walls=" .. count("se-spaceship-wall") .. " gates=" .. count("se-spaceship-gate")
     .. " consoles=" .. count("se-spaceship-console") .. " engines=" .. count("se-spaceship-rocket-engine") .. " tanks=" .. count("se-spaceship-rocket-booster-tank")
+    .. " substations=" .. count("substation") .. " pipes=" .. count("se-space-pipe")
     .. " trees=" .. count("tree-01") .. " fragments=" .. count("crash-site-spaceship-wreck-small-1") .. " sites=" .. count("sesr-repair-site-propulsion") .. " character moved=" .. tostring(me.teleported)
     .. " outlines shown=" .. world.rectangles .. " stored=" .. tostring(storage.outline))
-  for _, e in ipairs(world.entities) do if e.name == "se-spaceship-console" or e.name == "se-spaceship-rocket-engine" or e.name == "se-spaceship-rocket-booster-tank" or e.name == "se-spaceship-gate" then
-    note("   " .. e.name .. " at " .. ser(e.position) .. " raised=" .. tostring(e.raised) .. " dir=" .. tostring(e.direction)) end end
+  for _, e in ipairs(world.entities) do if e.name == "se-spaceship-console" or e.name == "se-spaceship-rocket-engine" or e.name == "se-spaceship-rocket-booster-tank" or e.name == "se-spaceship-gate"
+      or e.name == "substation" or e.name == "se-space-pipe" then
+    note("   " .. e.name .. " at " .. ser(e.position) .. " raised=" .. tostring(e.raised) .. " dir=" .. tostring(e.direction) .. (e.fluid and (" fuel=" .. e.fluid) or "")) end end
   advance(3) note("later: state=" .. storage.state)
   for _, line in ipairs(log_lines) do note("   " .. line:sub(1, 150)) end
   return table.concat(out, "\n") end)()'''))
